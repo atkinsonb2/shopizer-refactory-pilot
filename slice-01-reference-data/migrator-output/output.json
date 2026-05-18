@@ -1,0 +1,192 @@
+{
+  "schema_version": "1.0",
+  "schema_uri": "prompts/contracts/migrator_output_v1.md",
+  "engagement_id": "r08b-shopizer-slice1",
+  "slice_id": "slice-01-reference-data",
+  "target_dictionary": {
+    "name": "keystone-l44-v1",
+    "version": "phase-1-three-rows-2026-05-12"
+  },
+  "status": "success",
+  "migrator_run": {
+    "started_at": "2026-05-18T02:49:36.781798+00:00",
+    "finished_at": "2026-05-18T02:52:43.304654+00:00",
+    "prompt_version": "v1",
+    "operator_gate_enabled": false
+  },
+  "target_code_tree": {
+    "root": "examples\\shopizer-catalog\\migrator_output__r08b__keystone-l44-v1__slice-01-reference-data\\code",
+    "file_count": 13,
+    "total_bytes": 28196,
+    "manifest_uri": "examples\\shopizer-catalog\\migrator_output__r08b__keystone-l44-v1__slice-01-reference-data\\manifest.json"
+  },
+  "slice_completion_report": {
+    "uri": "examples\\shopizer-catalog\\migrator_output__r08b__keystone-l44-v1__slice-01-reference-data\\slice_completion_report.md",
+    "summary": "Slice slice-01-reference-data implements the three reference-data domains called out in the slice record \u2014 product-type, manufacturer, and product-variation \u2014 across both the sm-core-model entity layer and the sm-core repository/service layer. The slice maps to the data.table primitive from keystone-l44-v1 (phase-1-three-rows-2026-05-12); each of the three reference entities becomes its own KMS-encrypted, PITR-enabled DynamoDB table hash-keyed on its own id, with the description i18n records collapsed into an embedded list attribute on the parent item per the Architect's mapping notes. Service-layer logic is rendered as a worker-Lambda handler per primitive consumed, and cross-cutting concerns are wired per target_topology.cross_cutting: compliance.audit-event is emitted at every state-changing boundary (save/update/delete), and the auth and caching cross-cuts are surfaced as discovered-deltas because their primary primitives (auth.jwt-endpoint, no caching primitive) are not authored in the Phase-1 dictionary. Three discovered-deltas surface coverage gaps: no dedicated legacy test for ProductVariation, Scan-grade access patterns for findByStore / findByCode / listByStore where legacy used JPQL with eager-fetch joins (data.indexed-table is a v2 evolution), and the auth and caching cross-cuts having no Phase-1 primitive. Test-first authoring was applied where legacy tests in sm-core/test/catalog were addressable; ProductVariation lacks a dedicated test in the legacy corpus and is surfaced as a delta with sub_classification test-never-written."
+  },
+  "parity_assertions": [
+    {
+      "assertion_id": "pa-001",
+      "kind": "implements-architect-mapping",
+      "target_file": "infra/sanctum/app_data/main.tf",
+      "target_symbol": "aws_dynamodb_table.tables[\"product_type\"]",
+      "legacy_reference": {
+        "file": "sm-core-model/src/main/java/com/salesmanager/core/model/catalog/product/type/ProductType.java",
+        "symbol": "ProductType"
+      },
+      "claim": "ProductType entity is materialized as a data.table hash-keyed on product_type_id with PAY_PER_REQUEST billing, KMS encryption at rest, and PITR enabled per Architect mapping and dictionary row 2."
+    },
+    {
+      "assertion_id": "pa-002",
+      "kind": "implements-architect-mapping",
+      "target_file": "infra/sanctum/app_data/main.tf",
+      "target_symbol": "aws_dynamodb_table.tables[\"manufacturer\"]",
+      "legacy_reference": {
+        "file": "sm-core-model/src/main/java/com/salesmanager/core/model/catalog/product/manufacturer/Manufacturer.java",
+        "symbol": "Manufacturer"
+      },
+      "claim": "Manufacturer entity with embedded ManufacturerDescription i18n records is materialized as a data.table hash-keyed on manufacturer_id; description set collapses to the embedded `descriptions` list attribute per Architect mapping note."
+    },
+    {
+      "assertion_id": "pa-003",
+      "kind": "implements-architect-mapping",
+      "target_file": "infra/sanctum/app_data/main.tf",
+      "target_symbol": "aws_dynamodb_table.tables[\"product_variation\"]",
+      "legacy_reference": {
+        "file": "sm-core-model/src/main/java/com/salesmanager/core/model/catalog/product/variation/ProductVariation.java",
+        "symbol": "ProductVariation"
+      },
+      "claim": "ProductVariation entity is materialized as a data.table hash-keyed on product_variation_id; legacy uniqueConstraint(MERCHANT_ID, PRODUCT_OPTION_ID, OPTION_VALUE_ID) is enforced at the application layer in save_product_variation."
+    },
+    {
+      "assertion_id": "pa-004",
+      "kind": "implements-architect-mapping",
+      "target_file": "infra/lintel/reference_data/lambda_function.py",
+      "target_symbol": "save_product_type / get_product_type / get_product_type_by_code / list_product_types_by_store / list_product_types_by_ids / delete_product_type",
+      "legacy_reference": {
+        "file": "sm-core/src/main/java/com/salesmanager/core/business/services/catalog/product/type/ProductTypeServiceImpl.java",
+        "symbol": "ProductTypeServiceImpl"
+      },
+      "claim": "ProductTypeServiceImpl + ProductTypeRepository + PageableProductTypeRepository operations are implemented as application-layer functions over the product_type data.table per Architect mapping for sm-core/product/type."
+    },
+    {
+      "assertion_id": "pa-005",
+      "kind": "implements-architect-mapping",
+      "target_file": "infra/lintel/reference_data/lambda_function.py",
+      "target_symbol": "save_manufacturer / get_manufacturer / get_manufacturer_by_code / list_manufacturers_by_store / count_manufacturers_by_store / delete_manufacturer",
+      "legacy_reference": {
+        "file": "sm-core/src/main/java/com/salesmanager/core/business/services/catalog/product/manufacturer/ManufacturerServiceImpl.java",
+        "symbol": "ManufacturerServiceImpl"
+      },
+      "claim": "ManufacturerServiceImpl + ManufacturerRepository + PageableManufacturerRepository operations are implemented as application-layer functions over the manufacturer data.table; eager-fetch joins on descriptions and merchantStore become embedded-attribute reads."
+    },
+    {
+      "assertion_id": "pa-006",
+      "kind": "implements-architect-mapping",
+      "target_file": "infra/lintel/reference_data/lambda_function.py",
+      "target_symbol": "save_product_variation / get_product_variation / get_product_variation_by_code / list_product_variations_by_store / list_product_variations_by_ids / delete_product_variation",
+      "legacy_reference": {
+        "file": "sm-core/src/main/java/com/salesmanager/core/business/services/catalog/product/variation/ProductVariationServiceImpl.java",
+        "symbol": "ProductVariationServiceImpl"
+      },
+      "claim": "ProductVariationServiceImpl + ProductVariationRepository + PageableProductVariationRepository operations are implemented as application-layer functions over the product_variation data.table."
+    },
+    {
+      "assertion_id": "pa-007",
+      "kind": "preserves-cross-cutting",
+      "target_file": "infra/lintel/reference_data/lambda_function.py",
+      "target_symbol": "_write_audit",
+      "legacy_reference": {
+        "file": "target_topology.cross_cutting.audit",
+        "symbol": "compliance.audit-event"
+      },
+      "claim": "compliance.audit-event is emitted at every state-changing boundary (save_product_type, save_manufacturer, save_product_variation, delete_* counterparts) per dictionary row 3 \u2014 synchronous PutItem on the workflow table with record_type=\"audit\". Legacy had no audit emission for these entities; this is greenfield per the cross-cutting plan."
+    },
+    {
+      "assertion_id": "pa-008",
+      "kind": "passes-legacy-test",
+      "target_file": "tests/test_reference_data.py",
+      "target_symbol": "test_save_manufacturer_assigns_id_and_audits / test_get_manufacturer_by_code / test_list_manufacturers_by_store_with_language_and_name / test_count_manufacturers_by_store",
+      "legacy_reference": {
+        "file": "sm-core/src/test/java/com/salesmanager/test/catalog (Manufacturer tests)",
+        "symbol": "ManufacturerTest"
+      },
+      "claim": "Parity test cases cover the manufacturer save / lookup-by-code / list-by-store-with-language-and-name / count behaviors that the legacy ManufacturerTest exercises against the JPA repository."
+    },
+    {
+      "assertion_id": "pa-009",
+      "kind": "passes-legacy-test",
+      "target_file": "tests/test_reference_data.py",
+      "target_symbol": "test_save_product_type_assigns_id_and_audits / test_get_product_type_by_code / test_list_product_types_by_store / test_delete_product_type_audits",
+      "legacy_reference": {
+        "file": "sm-core/src/test/java/com/salesmanager/test/catalog (ProductType tests)",
+        "symbol": "ProductTypeTest"
+      },
+      "claim": "Parity test cases cover the product-type save / lookup-by-code / list-by-store / delete behaviors that the legacy ProductType test material exercises."
+    },
+    {
+      "assertion_id": "pa-010",
+      "kind": "matches-manual-spec",
+      "target_file": "tests/test_reference_data.py",
+      "target_symbol": "test_save_product_variation_assigns_id_and_audits / test_product_variation_uniqueness_enforced / test_get_product_variation_by_code / test_list_product_variations_by_store / test_delete_product_variation_audits",
+      "legacy_reference": {
+        "file": "sm-core-model/src/main/java/com/salesmanager/core/model/catalog/product/variation/ProductVariation.java",
+        "symbol": "ProductVariation @UniqueConstraint"
+      },
+      "claim": "ProductVariation has no dedicated legacy repository test (see dd-001); parity is asserted against the manual spec drawn from ProductVariationServiceImpl + the entity-level @UniqueConstraint(MERCHANT_ID, PRODUCT_OPTION_ID, OPTION_VALUE_ID)."
+    }
+  ],
+  "discovered_deltas": [
+    {
+      "delta_id": "dd-001",
+      "classification": "gap",
+      "sub_classification": "test-never-written",
+      "surface_context": "source-test-missing",
+      "location": {
+        "legacy_file": "sm-core/src/test/java/com/salesmanager/test/catalog",
+        "legacy_line": 0
+      },
+      "detail": "ProductVariation has no dedicated repository or service test in the legacy test corpus; coverage is limited to indirect references in ProductNextGenTest per the slice_record.parity_oracle.coverage_gaps. Target parity for ProductVariation is asserted against the manual spec (ProductVariationServiceImpl + entity-level @UniqueConstraint) rather than a legacy oracle. Verifier should classify severity and disposition."
+    },
+    {
+      "delta_id": "dd-002",
+      "classification": "gap",
+      "sub_classification": "missing-primitive-coverage",
+      "surface_context": "dependency-not-in-dictionary",
+      "location": {
+        "legacy_file": "target_topology.cross_cutting.auth",
+        "legacy_line": 0
+      },
+      "detail": "target_topology.cross_cutting.auth specifies auth.jwt-endpoint as the primary primitive, but keystone-l44-v1 phase-1-three-rows-2026-05-12 only authors three primitives (workflow.pipeline, data.table, compliance.audit-event). auth.jwt-endpoint is referenced in row 1 (workflow.pipeline composition) but is not itself an authored row. The reference-data handler is shipped without an authentication wrapper in this slice; downstream API surfaces must layer auth before exposure. Phase-2 dictionary work or customer disposition required."
+    },
+    {
+      "delta_id": "dd-003",
+      "classification": "gap",
+      "sub_classification": "missing-primitive-coverage",
+      "surface_context": "dependency-not-in-dictionary",
+      "location": {
+        "legacy_file": "target_topology.cross_cutting.caching",
+        "legacy_line": 0
+      },
+      "detail": "Legacy uses hibernate-ehcache as a second-level cache on the JPA repositories for product-type and manufacturer (low-cardinality reference data with hot read paths). keystone-l44-v1 has no caching primitive \u2014 data.table direct-read latency (single-digit-millisecond P50) is what target ships with. Read-path latency regression vs legacy is expected. Customer disposition or Phase-2 caching primitive required."
+    },
+    {
+      "delta_id": "dd-004",
+      "classification": "gap",
+      "sub_classification": "query-pattern-not-supported",
+      "surface_context": "source-pattern-undocumented",
+      "location": {
+        "legacy_file": "sm-core/src/main/java/com/salesmanager/core/business/repositories/catalog/product/manufacturer/ManufacturerRepository.java",
+        "legacy_line": 22
+      },
+      "detail": "Legacy ManufacturerRepository.findByStore(storeId, languageId, name) and PageableManufacturerRepository.findByStore use indexed JPQL queries with eager fetch on descriptions / merchantStore. In target, these become Scan + application-layer filter on the embedded descriptions list (Scan-grade per data.table row 2 query-patterns). Acceptable for low-cardinality reference data but does not scale; data.indexed-table with GSIs is the v2 evolution. Same pattern applies to ManufacturerRepository.findByCategoriesAndLanguage / findByProductInCategoryId (which additionally cross the product table \u2014 out of slice scope here and surfaces again in product slices)."
+    }
+  ],
+  "cost_report": {
+    "input_tokens": 65952,
+    "output_tokens": 18984,
+    "api_spend_usd": 2.4131,
+    "cost_budget_per_slice_usd": 20.0,
+    "api_call_log_uri": "examples\\shopizer-catalog\\migrator_output__r08b__keystone-l44-v1__slice-01-reference-data\\api_call_log.json"
+  }
+}

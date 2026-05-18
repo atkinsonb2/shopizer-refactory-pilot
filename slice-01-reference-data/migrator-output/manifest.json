@@ -1,0 +1,73 @@
+{
+  "manifest_version": "1.0",
+  "slice_id": "slice-01-reference-data",
+  "files": [
+    {
+      "relative_path": "infra/sanctum/app_data/main.tf",
+      "byte_count": 1762,
+      "sha256": "fe96cc7032f9fd34318b720322f764b81c17b7050b1f95c40d81419f3db0931c",
+      "target_dictionary_primitive": "data.table"
+    },
+    {
+      "relative_path": "infra/sanctum/app_data/variables.tf",
+      "byte_count": 226,
+      "sha256": "3579ff2e39eb0e2c37ab6f60d408e88c70ea145c2d0de05b728bd48d533f0547"
+    },
+    {
+      "relative_path": "infra/sanctum/app_data/outputs.tf",
+      "byte_count": 791,
+      "sha256": "277a95a15b75734a49fff7ebbbdd2adf3d37a1c038e156946a6ab1844b0fc040"
+    },
+    {
+      "relative_path": "infra/lintel/reference_data/lambda_function.py",
+      "byte_count": 12733,
+      "sha256": "6288bc7dc5b955a10a347788cb623b93d1faf785ab86ea35350421284510f017",
+      "target_dictionary_primitive": "data.table"
+    },
+    {
+      "relative_path": "infra/lintel/reference_data/requirements.txt",
+      "byte_count": 14,
+      "sha256": "7bff38de59c68fbca8fbe4e224ad6dc882aa5716a52bfc6c68f41fa526845411"
+    },
+    {
+      "relative_path": "infra/lintel/reference_data/main.tf",
+      "byte_count": 2253,
+      "sha256": "68311b3ec507fda107d8fa943eaf50dc54a7faeceb6c804c4caa9917cfec0733"
+    },
+    {
+      "relative_path": "infra/lintel/reference_data/variables.tf",
+      "byte_count": 386,
+      "sha256": "54a47fcc228c264634c348a6b0e7443e5197321ca84341eabd697dcaf99a916e"
+    },
+    {
+      "relative_path": "tests/test_reference_data.py",
+      "byte_count": 8515,
+      "sha256": "20995cab16d5794acfa57469bc9b6a9928bd25161d4dbb949225a5e93e61159a"
+    },
+    {
+      "relative_path": "tests/__init__.py",
+      "byte_count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relative_path": "infra/__init__.py",
+      "byte_count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relative_path": "infra/lintel/__init__.py",
+      "byte_count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relative_path": "infra/lintel/reference_data/__init__.py",
+      "byte_count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relative_path": "README.md",
+      "byte_count": 1516,
+      "sha256": "78e7ca2b412f60227912ae505044cd9137ebd8b84fbc506791c938e497d90867"
+    }
+  ]
+}

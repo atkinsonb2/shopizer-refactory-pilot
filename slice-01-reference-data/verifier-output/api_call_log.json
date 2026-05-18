@@ -1,0 +1,12 @@
+[
+  {
+    "started_at": "2026-05-18T16:03:51.073467+00:00",
+    "finished_at": "2026-05-18T16:04:54.270574+00:00",
+    "elapsed_seconds": 63.2,
+    "model": "claude-opus-4-7",
+    "max_tokens": 32000,
+    "input_tokens": 44740,
+    "output_tokens": 5110,
+    "api_spend_usd": 1.0543
+  }
+]

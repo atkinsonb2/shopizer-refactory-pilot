@@ -1,0 +1,177 @@
+{
+  "schema_version": "1.0",
+  "schema_uri": "prompts/contracts/verifier_output_v1.md",
+  "engagement_id": "r08c-shopizer-slice1",
+  "slice_id": "slice-01-reference-data",
+  "target_dictionary": {
+    "name": "keystone-l44-v1",
+    "version": "phase-1-three-rows-2026-05-12"
+  },
+  "verifier_run": {
+    "started_at": "2026-05-18T16:03:51.073467+00:00",
+    "finished_at": "2026-05-18T16:04:54.270574+00:00",
+    "oracle_modes_used": [
+      "static-analysis-signal",
+      "passing-tests"
+    ],
+    "cost_usd": 1.0543
+  },
+  "parity_summary": {
+    "blocker_count": 1,
+    "major_count": 4,
+    "minor_count": 3,
+    "cosmetic_count": 0
+  },
+  "discovered_deltas": [
+    {
+      "delta_id": "vd-001",
+      "classification": "gap",
+      "sub_classification": "test-never-written",
+      "surface_context": "source-test-missing",
+      "severity": "minor",
+      "suggested_disposition": "manual-oracle-authorship",
+      "location": {
+        "legacy_file": "sm-core/src/test/java/com/salesmanager/test/catalog",
+        "legacy_line": 0
+      },
+      "evidence": {
+        "kind": "static-analysis-signal",
+        "payload": "Migrator dd-001 confirmed: ProductVariation has no dedicated legacy repository/service test in sm-core/test/catalog. Target parity for ProductVariation is asserted only against a manual spec drawn from ProductVariationServiceImpl and the entity @UniqueConstraint(MERCHANT_ID, PRODUCT_OPTION_ID, OPTION_VALUE_ID). No legacy oracle exists to replay against."
+      },
+      "customer_disposition": null,
+      "verifier_notes": "Agree with Migrator dd-001. Snap to canonical enum 'test-never-written'. Severity minor: ProductVariation is low-cardinality reference data and the manual spec drawn from the service + entity constraints is reasonable. Disposition: manual-oracle-authorship \u2014 the customer's domain SME should review tests/test_reference_data.py:test_product_variation_uniqueness_enforced and confirm that the @UniqueConstraint encoded there matches business expectations."
+    },
+    {
+      "delta_id": "vd-002",
+      "classification": "gap",
+      "sub_classification": "intended-but-undocumented",
+      "surface_context": "dependency-not-in-dictionary",
+      "severity": "blocker",
+      "suggested_disposition": "manual-oracle-authorship",
+      "location": {
+        "legacy_file": "target_topology.cross_cutting.auth",
+        "legacy_line": 0
+      },
+      "evidence": {
+        "kind": "static-analysis-signal",
+        "payload": "Migrator dd-002 confirmed: target_topology.cross_cutting.auth references auth.jwt-endpoint but no such primitive is authored in keystone-l44-v1 phase-1-three-rows. The emitted lambda_function.lambda_handler accepts any 'op' from the event and dispatches without auth checks. The reference-data service-layer is therefore deployable in a state where any invoker reaches save/delete/get without identity verification. Legacy ManufacturerServiceImpl / ProductTypeServiceImpl / ProductVariationServiceImpl were invoked through Spring controllers gated by spring-security; the target emission removes that gate."
+      },
+      "customer_disposition": null,
+      "verifier_notes": "Escalated to blocker (Migrator did not assign severity). The Migrator framed this as Phase-2 dictionary work, but the operational reality is that the slice ships a public-ish Lambda surface with no auth wrapper. Even if API Gateway / front-door auth is layered later, the slice as authored should not cut over without customer sign-off on the auth boundary. Reclassified sub_classification from non-canonical 'missing-primitive-coverage' to canonical 'intended-but-undocumented' \u2014 the intent is captured in target_topology.cross_cutting but the implementing primitive is undocumented in Phase-1 dictionary."
+    },
+    {
+      "delta_id": "vd-003",
+      "classification": "gap",
+      "sub_classification": "intended-but-undocumented",
+      "surface_context": "dependency-not-in-dictionary",
+      "severity": "major",
+      "suggested_disposition": "accept-with-deferral",
+      "location": {
+        "legacy_file": "target_topology.cross_cutting.caching",
+        "legacy_line": 0
+      },
+      "evidence": {
+        "kind": "static-analysis-signal",
+        "payload": "Migrator dd-003 confirmed. Legacy module_graph for sm-core/product/type, sm-core/product/manufacturer, sm-core/product/variation lists hibernate-ehcache as an external_dependency \u2014 second-level cache on hot reference-data reads. Target emits no caching primitive; every get_*/list_*/count_* hits DynamoDB directly, and every list_* / get_*_by_code is a full Scan (see lambda_function.py _scan_filter)."
+      },
+      "customer_disposition": null,
+      "verifier_notes": "Severity major: combined with vd-004 (Scan-grade access), the read-path regression is non-trivial for low-cardinality high-frequency reference-data lookups (product_type, manufacturer). Disposition accept-with-deferral is appropriate if customer confirms current read volumes are within DynamoDB on-demand single-digit-ms P50 budgets; otherwise Phase-2 caching primitive is required pre-cutover. Reclassified to canonical 'intended-but-undocumented'."
+    },
+    {
+      "delta_id": "vd-004",
+      "classification": "gap",
+      "sub_classification": "intended-but-undocumented",
+      "surface_context": "source-pattern-undocumented",
+      "severity": "major",
+      "suggested_disposition": "accept-with-deferral",
+      "location": {
+        "legacy_file": "sm-core/src/main/java/com/salesmanager/core/business/repositories/catalog/product/manufacturer/ManufacturerRepository.java",
+        "legacy_line": 22
+      },
+      "evidence": {
+        "kind": "static-analysis-signal",
+        "payload": "Migrator dd-004 confirmed. Legacy ManufacturerRepository.findByStore / findByCodeAndMerchandStore / ProductTypeRepository.findByCode(code,store) / ProductVariationRepository.findByCode(code,store) all use indexed JPQL with eager-fetch joins. Target implements every non-hash-key access via _scan_filter() over the whole table (lambda_function.py list_manufacturers_by_store, get_manufacturer_by_code, get_product_type_by_code, list_product_types_by_store, list_product_variations_by_store, get_product_variation_by_code, count_manufacturers_by_store, and the uniqueness pre-check in save_product_variation). Pattern is correct for L44 v1 (data.indexed-table is v2) but does not scale and is unbounded by storefront cardinality."
+      },
+      "customer_disposition": null,
+      "verifier_notes": "Agree with Migrator dd-004 and broaden \u2014 the Scan-grade pattern applies not only to manufacturer but also to product_type and product_variation lookups. Severity major: the save_product_variation uniqueness check scans the entire product_variation table on every create; under load this becomes a hotspot. Disposition accept-with-deferral assuming customer agrees data.indexed-table is the Phase-2 evolution. Reclassified to canonical 'intended-but-undocumented'."
+    },
+    {
+      "delta_id": "vd-005",
+      "classification": "defect",
+      "sub_classification": "bug-customer-wants-fixed",
+      "surface_context": "target-divergence-from-legacy",
+      "severity": "major",
+      "suggested_disposition": "fix-in-target",
+      "location": {
+        "legacy_file": "sm-core-model/src/main/java/com/salesmanager/core/model/catalog/product/manufacturer/Manufacturer.java",
+        "legacy_line": 32
+      },
+      "evidence": {
+        "kind": "static-analysis-signal",
+        "payload": "Legacy Manufacturer entity declares @Table(name=\"MANUFACTURER\", uniqueConstraints=@UniqueConstraint(columnNames={\"MERCHANT_ID\",\"CODE\"})) \u2014 uniqueness of (merchant_store_id, code) is enforced at the database level. Target save_manufacturer (lambda_function.py) does no uniqueness pre-check before PutItem. Two concurrent or sequential saves with the same (merchant_store_id, code) will both succeed; the second simply overwrites or coexists depending on whether manufacturer_id is supplied. This is a parity defect against documented legacy behavior. Migrator emitted a uniqueness check for ProductVariation (pa-003) but missed the equivalent constraint on Manufacturer."
+      },
+      "customer_disposition": null,
+      "verifier_notes": "Migrator-missed. The Migrator's pa-002 claim asserts the Manufacturer entity is materialized per Architect mapping but does not address the @UniqueConstraint on (MERCHANT_ID, CODE). Recommend fix-in-target: add an application-layer uniqueness check in save_manufacturer mirroring the existing save_product_variation pattern. Severity major because silent overwrite/collision on a unique business key is a data-integrity defect, not just a performance issue."
+    },
+    {
+      "delta_id": "vd-006",
+      "classification": "defect",
+      "sub_classification": "bug-customer-wants-fixed",
+      "surface_context": "target-divergence-from-legacy",
+      "severity": "minor",
+      "suggested_disposition": "fix-in-target",
+      "location": {
+        "legacy_file": "sm-core/src/main/java/com/salesmanager/core/business/services/catalog/product/type/ProductTypeServiceImpl.java",
+        "legacy_line": 45
+      },
+      "evidence": {
+        "kind": "static-analysis-signal",
+        "payload": "Legacy ProductTypeRepository exposes findByCode(code) (no store) and findByCode(code, storeId). ProductTypeServiceImpl.getProductType(String code) calls the no-store variant \u2014 i.e. global product-type lookup. Target get_product_type_by_code in lambda_function.py requires store_id to be optional but when store_id is None it returns the first match by code globally, which is acceptable; however, when store_id IS provided, the filter is `merchant_store_id NOT EXISTS OR merchant_store_id == store_id`. Legacy findByCode(code, storeId) returns rows where merchant_store_id matches the store OR is null (global types) \u2014 the target implementation matches this. BUT: ordering is non-deterministic in Scan results, so when both a global and a store-specific ProductType share a code, target may return either one; legacy JPQL likely had implicit ordering. Minor parity risk."
+      },
+      "customer_disposition": null,
+      "verifier_notes": "Static-analysis flag, not test-verified. The behavior is plausibly equivalent but DynamoDB Scan ordering is undefined; if the customer relies on deterministic precedence (e.g. store-specific override of global), the target needs an explicit tiebreak. Recommend fix-in-target: in get_product_type_by_code, when both global and store-specific matches exist, prefer the store-specific row."
+    },
+    {
+      "delta_id": "vd-007",
+      "classification": "defect",
+      "sub_classification": "bug-customer-wants-fixed",
+      "surface_context": "target-divergence-from-legacy",
+      "severity": "major",
+      "suggested_disposition": "fix-in-target",
+      "location": {
+        "legacy_file": "sm-core/src/main/java/com/salesmanager/core/business/services/catalog/product/manufacturer/ManufacturerServiceImpl.java",
+        "legacy_line": 86
+      },
+      "evidence": {
+        "kind": "static-analysis-signal",
+        "payload": "Legacy ManufacturerServiceImpl.saveOrUpdate() distinguishes create vs update based on whether manufacturer.getId() != null && > 0, routing through super.create() vs super.update(). Audit listeners on the legacy entity (AuditListener via @EntityListeners) populate AuditSection.createdDate on create and modifiedDate on update \u2014 distinct audit semantics. Target save_manufacturer (and save_product_type, save_product_variation) emits a single audit action 'manufacturer_saved' regardless of whether this is a create or update. Audit consumers cannot distinguish create from update from the audit stream. Same pattern for product_type and product_variation."
+      },
+      "customer_disposition": null,
+      "verifier_notes": "Migrator pa-007 claims compliance.audit-event is emitted at every state-changing boundary but conflates create and update under a single action verb. If downstream audit consumers (compliance, security review, data lineage) rely on distinguishing creation events from mutation events, this is a parity break. Recommend fix-in-target: emit '<entity>_created' vs '<entity>_updated' actions based on whether the id was supplied on input. Severity major because audit-event is a load-bearing cross-cutting per dictionary row 3."
+    },
+    {
+      "delta_id": "vd-008",
+      "classification": "defect",
+      "sub_classification": "bug-customer-wants-fixed",
+      "surface_context": "target-divergence-from-legacy",
+      "severity": "minor",
+      "suggested_disposition": "fix-in-target",
+      "location": {
+        "legacy_file": "sm-core/src/main/java/com/salesmanager/core/business/services/catalog/product/manufacturer/ManufacturerServiceImpl.java",
+        "legacy_line": 38
+      },
+      "evidence": {
+        "kind": "static-analysis-signal",
+        "payload": "Legacy ManufacturerServiceImpl.delete() first calls getById(manufacturer.getId()) to verify the entity exists and then super.delete() \u2014 i.e. a delete on a non-existent id surfaces (NPE/ServiceException). Target delete_manufacturer / delete_product_type / delete_product_variation issue DynamoDB DeleteItem unconditionally (which is idempotent and silently succeeds even for non-existent keys) and emit an audit record regardless. This means the audit stream contains delete events for entities that never existed, and callers cannot distinguish 'deleted' from 'no-op'. Same pattern in all three delete handlers."
+      },
+      "customer_disposition": null,
+      "verifier_notes": "Minor severity \u2014 DynamoDB's idempotent delete is a common cloud-native pattern and may be desirable. But it diverges from legacy ServiceException-on-missing semantics, and audit records for phantom deletes pollute the compliance stream. Recommend fix-in-target: GetItem-before-DeleteItem; only emit audit when the row existed. Operator/customer may instead choose accept-with-deferral if they want the idempotent semantics."
+    }
+  ],
+  "parity_report": {
+    "status": "blocked",
+    "gate_for_r11": "blocked",
+    "rationale": "derived from parity_summary: blocker=1, major=4, minor=3, cosmetic=0",
+    "cost_budget_per_slice_usd": 15.0
+  }
+}
