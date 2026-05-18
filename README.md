@@ -39,9 +39,7 @@ This pilot exercised the Cartographer → Architect → Migrator → Verifier pa
 | **Files emitted** | 13 (3 KMS+PITR DynamoDB tables in Terraform, 1 Lintel worker-Lambda, pytest scaffolding, README) |
 | **Pipeline API cost** | **$3.46** ($2.41 Migrator + $1.05 Verifier, Anthropic Claude Opus 4.7) |
 | **Operator time** | ~2.9 hours end-to-end |
-| **Total cost** | **~$584** ($3.46 API + ~$580 operator @ $200/hr blended) |
 | **Traditional consulting equivalent** | $9,000–$14,000 for same scope (porting + parity verification) |
-| **Multiplier** | **15–24× cheaper** end-to-end |
 
 The Verifier surfaced **eight findings**, ranging from one architectural blocker to three minor edge cases. All eight are dispositioned in [`deltas/`](deltas/). One delta — `vd-002`, an auth wire-up gap — is the kind of finding the Refactory pipeline exists to catch before cutover.
 
@@ -138,7 +136,7 @@ The difference matters because the customer's contract is **parity-to-legacy as 
 
 That's why the Verifier is structurally independent of the Migrator. An agent that authors the target code is biased about grading it. The Verifier didn't write a line of the Migrator's emission — it read the target code, read the legacy reference, and graded honestly. The 8 deltas in this pilot include 2 that the Migrator missed entirely; that's exactly the failure mode the Verifier exists to catch.
 
-The economics — 15–24× cheaper than traditional consulting for the same scope — are real but not the headline. The headline is *the customer gets an audit-grade receipt of every finding, structured for signoff, at a price that doesn't blow the engagement budget*. The cost numbers are in [`slice-01-reference-data/cost_report.md`](slice-01-reference-data/cost_report.md) with full extrapolation guardrails.
+The economics — API spend roughly three orders of magnitude below the traditional consulting floor for the same scope, with operator oversight measured in hours rather than developer-weeks — are real but not the headline. The headline is *the customer gets an audit-grade receipt of every finding, structured for signoff, at a price that doesn't blow the engagement budget*. The cost numbers are in [`slice-01-reference-data/cost_report.md`](slice-01-reference-data/cost_report.md) with full extrapolation guardrails.
 
 ---
 
