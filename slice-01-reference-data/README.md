@@ -58,7 +58,7 @@ slice-01-reference-data/
 | Wall time (one call) | 186 s | 63 s | 249 s |
 | Findings emitted | 4 deltas + 10 assertions | 8 deltas | 8 deltas final |
 
-End-to-end: ~$584 vs ~$9K-$14K traditional consulting equivalent. See [`cost_report.md`](cost_report.md) for the full economics breakdown.
+Pipeline cost: $3.46 in API spend across 2.9 hours of operator oversight. Traditional consulting equivalent for the same scope: $9K–$14K. See [`cost_report.md`](cost_report.md) for the full economics breakdown.
 
 ## Reading order
 

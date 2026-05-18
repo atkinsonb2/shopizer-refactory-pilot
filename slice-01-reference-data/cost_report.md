@@ -84,33 +84,35 @@ The canonical receipt for the Refactory pipeline applied to this slice. Pairs th
 
 **Refactory pipeline (this run):**
 
-| Component | Cost |
+| Component | Quantity |
 |---|---|
 | Migrator API spend | $2.41 |
 | Verifier API spend | $1.05 |
-| Operator time (2.9 hrs @ $200/hr blended) | $580 |
-| **Total** | **~$584** |
+| **Total API spend** | **$3.46** |
+| Operator oversight | 2.9 hours |
+
+Operator hours are reported as a quantity, not monetized at an hourly rate. They're the human-in-the-loop time the pipeline still requires (build the harness, fire the run, author the parity report). On a billed engagement the operator overhead is folded into the engagement fee, not unit-priced per slice.
 
 **Traditional consulting equivalent for the same scope:**
 
-The grounding inputs:
+The grounding inputs (industry-published market data — Big-4 and boutique consulting market pricing, not Wolfberg's rates):
 - 1,003 production LOC of legacy Java to refactor + verify
 - Industry yard-stick for legacy-to-cloud refactor: 100–500 LOC per developer-day; $150–250/hr blended consulting rate (Big-4 / boutique median)
 - Manual parity verification: 200–500 LOC reviewed per hour by a senior engineer
 
-**Porting work (Migrator-equivalent):**
-- Floor: 1,003 LOC / 500 LOC/dev-day = ~2 dev-days = 16 hrs @ $200 = **$3,200**
-- Ceiling: 1,003 LOC / 100 LOC/dev-day = ~10 dev-days = 80 hrs @ $250 = **$20,000**
+**Porting work (Migrator-equivalent), at market consulting rates:**
+- Floor: 1,003 LOC / 500 LOC/dev-day = ~2 dev-days = 16 hrs at market floor = **$3,200**
+- Ceiling: 1,003 LOC / 100 LOC/dev-day = ~10 dev-days = 80 hrs at market ceiling = **$20,000**
 - Midpoint: **$8,000–$12,000** for porting alone
 
-**Parity verification (Verifier-equivalent):**
+**Parity verification (Verifier-equivalent), at market consulting rates:**
 - 1,003 LOC / 300 LOC/hr review = ~3-5 hours of senior eng
 - Plus discovery write-up + disposition collection: 2-3 hours
-- Total: 5-8 hours @ $200-250 = **$1,000–$2,000**
+- Total: 5-8 hours at market rates = **$1,000–$2,000**
 
-**Combined consulting equivalent: $9,000–$14,000** for the same 1,003-LOC scope.
+**Combined market-consulting equivalent: $9,000–$14,000** for the same 1,003-LOC scope.
 
-**Refactory pipeline multiplier: 15–24× cheaper end-to-end.**
+**The spread:** $3.46 in API spend, plus 2.9 hours of operator oversight, against $9K–$14K of market-consulting labor. Direct multiplier on API spend alone is roughly three orders of magnitude below the consulting floor.
 
 ---
 
@@ -136,13 +138,13 @@ Multi-slice engagements absorb these in the engagement budget; per-slice unit ec
 
 A 5K-LOC slice would likely cost $5–10 in Migrator API; a 10K-LOC slice $10–20. The $20 Migrator cost cap covers the directive's slice-size band (1.5K–5K LOC). Slices over 10K LOC likely need to split per Architect rule 8.
 
-**The pricing-math line:** Refactory's engagement value lives in design + verification + customer-relationship work, not in LOC-per-dollar porting throughput. The 15-24× cheaper porting cost makes the engagement budget feasible; the structured audit receipt (8 deltas with severity + disposition) makes the engagement *valuable*.
+**The pricing-math line:** Refactory's engagement value lives in design + verification + customer-relationship work, not in LOC-per-dollar porting throughput. API spend at three-orders-of-magnitude below the consulting floor makes the engagement budget feasible; the structured audit receipt (8 deltas with severity + disposition) makes the engagement *valuable*.
 
 ## 8. Combined-stage receipt
 
 Two API calls. Three minutes of total wall time. Eight findings surfaced with severity and disposition. One blocker caught before any cutover could ship a Lambda surface without auth. Two major findings the Migrator missed entirely, caught by the independent Verifier.
 
-End-to-end agent + operator cost: **~$584**.
-Traditional consulting equivalent: **$9K–$14K**.
+End-to-end pipeline: **$3.46 in API spend** across **2.9 hours of operator oversight**.
+Market-consulting equivalent: **$9K–$14K**.
 
 That's the pricing math.
