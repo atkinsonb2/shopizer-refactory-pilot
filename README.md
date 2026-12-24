@@ -37,9 +37,8 @@ This pilot exercised the Cartographer → Architect → Migrator → Verifier pa
 | **Source modules** | 6 (across `sm-core-model` and `sm-core`) |
 | **Target dictionary** | `keystone-l44-v1` (Phase 1: `data.table`, `workflow.pipeline`, `compliance.audit-event`) |
 | **Files emitted** | 13 (3 KMS+PITR DynamoDB tables in Terraform, 1 Lintel worker-Lambda, pytest scaffolding, README) |
-| **Pipeline API cost** | **$3.46** ($2.41 Migrator + $1.05 Verifier, Anthropic Claude Opus 4.7) |
+| **Pipeline API cost** | **$1.16** (about $0.80 Migrator + $0.35 Verifier, Anthropic Claude Opus 4.7 at its published $5 / $25 per million input / output tokens) |
 | **Operator time** | ~2.9 hours end-to-end |
-| **Traditional consulting equivalent** | $9,000–$14,000 for same scope (porting + parity verification) |
 
 The Verifier surfaced **eight findings**, ranging from one architectural blocker to three minor edge cases. All eight are dispositioned in [`deltas/`](deltas/). One delta — `vd-002`, an auth wire-up gap — is the kind of finding the Refactory pipeline exists to catch before cutover.
 
@@ -151,7 +150,7 @@ To reproduce the pipeline run against shopizer/Catalog from scratch:
 - Run the Migrator with `--slice-id slice-01-reference-data` and `--cost-cap 20`
 - Run the Verifier with `--migrator-output <path>` and `--cost-cap 15`
 
-Anthropic Opus 4.7 model. ~$3.46 API spend end-to-end. Outputs land in artifacts matching this repo's `slice-01-reference-data/` layout.
+Anthropic Opus 4.7 model. ~$1.16 API spend end-to-end. Outputs land in artifacts matching this repo's `slice-01-reference-data/` layout.
 
 ---
 
